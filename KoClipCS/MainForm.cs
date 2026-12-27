@@ -235,13 +235,7 @@ namespace KoClipCS
                 image.Save(ms, ImageFormat.Png);
                 var bytes = ms.ToArray();
                 
-                // Simple hash - just use the first few bytes and length
-                // This is not cryptographically secure but sufficient for our purpose
-                if (bytes.Length > 16)
-                {
-                    return $"{bytes.Length}_{bytes[0]}_{bytes[1]}_{bytes[8]}_{bytes[15]}";
-                }
-                return bytes.Length.ToString();
+                return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
             }
         }
         

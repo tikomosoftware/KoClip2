@@ -366,6 +366,9 @@ KoClip-v*-Release/
 # Distribution folder
 dist/
 
+# Six Labors license (local only)
+sixlabors.lic
+
 # Build scripts (keep them in repo)
 # build-release*.ps1
 # build-release*.bat

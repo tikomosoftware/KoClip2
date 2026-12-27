@@ -97,7 +97,7 @@ namespace KoClipCS.Tests
             {
                 using var settingsForm = new SettingsForm(mainForm);
                 Assert.NotNull(settingsForm);
-                Assert.Equal("設定", settingsForm.Text);
+                Assert.Equal("KoClip の設定", settingsForm.Text);
             }
         }
 

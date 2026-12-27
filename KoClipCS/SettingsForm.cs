@@ -110,6 +110,8 @@ namespace KoClipCS
             this.Controls.Add(tabControl);
             this.Controls.Add(okButton);
             this.Controls.Add(cancelButton);
+
+            ApplySettingsLayout();
             
             this.ResumeLayout(false);
         }

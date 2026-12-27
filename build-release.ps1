@@ -25,7 +25,8 @@ if ([string]::IsNullOrEmpty($Version)) {
         }
         
         Write-Host "プロジェクトファイルからバージョンを取得: $Version" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Error "プロジェクトファイルが見つかりません: $ProjectFile"
         exit 1
     }
@@ -49,6 +50,10 @@ $FrameworkZipFile = "$DistDir\KoClip-v$Version-framework-dependent-release.zip"
 $TempStandaloneDir = "$DistDir\temp_standalone"
 $StandaloneZipFile = "$DistDir\KoClip-v$Version-standalone-release.zip"
 
+# Vector用パッケージ
+$TempVectorDir = "$DistDir\temp_vector"
+$VectorZipFile = "$DistDir\KoClip-v$Version-vector.zip"
+
 # ビルド開始時刻を記録
 $BuildStartTime = Get-Date
 
@@ -69,12 +74,14 @@ try {
         Write-Host "   既存のdistフォルダの中身をクリア中..." -ForegroundColor Gray
         Remove-Item -Path "$DistDir\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "   ✓ distフォルダの中身をクリア完了" -ForegroundColor Green
-    } else {
+    }
+    else {
         # distディレクトリを作成
         New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
         Write-Host "   ✓ distディレクトリを作成: $DistDir" -ForegroundColor Green
     }
-} catch {
+}
+catch {
     Write-Error "クリーンアップ中にエラーが発生しました: $($_.Exception.Message)"
     exit 1
 }
@@ -85,7 +92,8 @@ Write-Host "3. dotnet clean..." -ForegroundColor Cyan
 try {
     dotnet clean $ProjectFile --configuration $Configuration --verbosity minimal
     Write-Host "   ✓ dotnet clean 完了" -ForegroundColor Green
-} catch {
+}
+catch {
     Write-Error "dotnet clean でエラーが発生しました: $($_.Exception.Message)"
     exit 1
 }
@@ -97,10 +105,12 @@ if (Test-Path $TestProjectFile) {
     try {
         dotnet test $TestProjectFile --configuration $Configuration --verbosity minimal --no-restore
         Write-Host "   ✓ テスト実行完了" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Warning "テストでエラーが発生しましたが、ビルドを継続します: $($_.Exception.Message)"
     }
-} else {
+}
+else {
     Write-Host "   ⚠ テストプロジェクトが見つかりません。スキップします。" -ForegroundColor Yellow
 }
 
@@ -132,10 +142,12 @@ try {
         Compress-Archive -Path "$TempFrameworkDir\*" -DestinationPath $FrameworkZipFile -Force
         Write-Host "   ✓ ZIPファイル作成完了: $FrameworkZipFile" -ForegroundColor Green
         $frameworkBuildSuccess = $true
-    } else {
+    }
+    else {
         throw "dotnet publishが失敗しました"
     }
-} catch {
+}
+catch {
     Write-Host "   ✗ .NET非同梱版ビルドが失敗しました: $($_.Exception.Message)" -ForegroundColor Red
 }
 
@@ -168,11 +180,48 @@ try {
         Compress-Archive -Path "$TempStandaloneDir\*" -DestinationPath $StandaloneZipFile -Force
         Write-Host "   ✓ ZIPファイル作成完了: $StandaloneZipFile" -ForegroundColor Green
         $standaloneBuildSuccess = $true
-    } else {
+    }
+    else {
         throw "dotnet publishが失敗しました"
     }
-} catch {
+}
+catch {
     Write-Host "   ✗ .NET同梱版ビルドが失敗しました: $($_.Exception.Message)" -ForegroundColor Red
+}
+
+# ========================================
+# Vector用パッケージ（.NET同梱版 + Vector用README）
+# ========================================
+Write-Host ""
+Write-Host "7. Vector用パッケージ作成..." -ForegroundColor Cyan
+$vectorBuildSuccess = $false
+try {
+    if ($standaloneBuildSuccess) {
+        Write-Host "   Vector配布用パッケージを作成中..." -ForegroundColor Gray
+        New-Item -ItemType Directory -Path $TempVectorDir -Force | Out-Null
+        
+        # 自己完結型フォルダから全てコピー
+        Copy-Item -Path "$TempStandaloneDir\*" -Destination $TempVectorDir -Recurse -Force
+        
+        # README.mdを削除してREADME_VECTOR.mdをREADME.mdとして配置
+        if (Test-Path (Join-Path $TempVectorDir "README.md")) {
+            Remove-Item -Path (Join-Path $TempVectorDir "README.md") -Force
+        }
+        if (Test-Path "README_VECTOR.md") {
+            Copy-Item -Path "README_VECTOR.md" -Destination (Join-Path $TempVectorDir "README.md") -Force
+        }
+        
+        # ZIPファイルの作成
+        Compress-Archive -Path "$TempVectorDir\*" -DestinationPath $VectorZipFile -Force
+        Write-Host "   ✓ Vector用パッケージ作成完了: $VectorZipFile" -ForegroundColor Green
+        $vectorBuildSuccess = $true
+    }
+    else {
+        throw "自己完結型ビルドが失敗しているため、Vector用パッケージ作成をスキップします"
+    }
+}
+catch {
+    Write-Host "   ✗ Vector用パッケージ作成が失敗しました: $($_.Exception.Message)" -ForegroundColor Red
 }
 
 # 両方のビルドが失敗した場合はエラー終了
@@ -183,7 +232,7 @@ if (-not $frameworkBuildSuccess -and -not $standaloneBuildSuccess) {
 
 # 一時ディレクトリをクリーンアップ
 Write-Host ""
-Write-Host "7. 一時ファイルのクリーンアップ..." -ForegroundColor Cyan
+Write-Host "8. 一時ファイルのクリーンアップ..." -ForegroundColor Cyan
 try {
     if (Test-Path $TempFrameworkDir) {
         Remove-Item -Path $TempFrameworkDir -Recurse -Force
@@ -194,13 +243,19 @@ try {
         Remove-Item -Path $TempStandaloneDir -Recurse -Force
         Write-Host "   ✓ .NET同梱版の一時ファイルを削除" -ForegroundColor Green
     }
-} catch {
+
+    if (Test-Path $TempVectorDir) {
+        Remove-Item -Path $TempVectorDir -Recurse -Force
+        Write-Host "   ✓ Vector用の一時ファイルを削除" -ForegroundColor Green
+    }
+}
+catch {
     Write-Warning "一時ファイルの削除中にエラーが発生しました: $($_.Exception.Message)"
 }
 
 # ビルド結果のサマリー表示
 Write-Host ""
-Write-Host "8. ビルドサマリー..." -ForegroundColor Cyan
+Write-Host "9. ビルドサマリー..." -ForegroundColor Cyan
 
 # ビルド時間を計算
 $BuildEndTime = Get-Date
@@ -236,6 +291,17 @@ if ($standaloneBuildSuccess -and (Test-Path $StandaloneZipFile)) {
     Write-Host "   サイズ: $([math]::Round($standaloneZipInfo.Length / 1MB, 2)) MB" -ForegroundColor White
     Write-Host "   SHA256: $($standaloneZipHash.Hash)" -ForegroundColor Gray
     Write-Host "   ✓ .NET Runtimeのインストール不要で実行可能" -ForegroundColor Green
+    Write-Host ""
+}
+
+# Vectorパッケージの情報
+if ($vectorBuildSuccess -and (Test-Path $VectorZipFile)) {
+    $vectorZipInfo = Get-Item $VectorZipFile
+    
+    Write-Host "📦 Vector配布用パッケージ:" -ForegroundColor Cyan
+    Write-Host "   ファイル名: $($vectorZipInfo.Name)" -ForegroundColor White
+    Write-Host "   サイズ: $([math]::Round($vectorZipInfo.Length / 1MB, 2)) MB" -ForegroundColor White
+    Write-Host "   ✓ Vector配布用のREADMEを同梱" -ForegroundColor Green
     Write-Host ""
 }
 
