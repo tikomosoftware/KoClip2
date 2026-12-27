@@ -31,12 +31,18 @@ jobs:
     
     - name: Build Release Packages
       shell: pwsh
+      env:
+        SixLaborsLicenseKey: ${{ secrets.SIXLABORS_LICENSE_KEY }}
       run: |
+        if ([string]::IsNullOrWhiteSpace($env:SixLaborsLicenseKey)) {
+          throw "GitHub Actions secret SIXLABORS_LICENSE_KEY is required to build ImageSharp 3.2.0."
+        }
         .\build-release.ps1 -Version "${{ steps.get_version.outputs.VERSION }}"
     
     - name: Create Release
       uses: softprops/action-gh-release@v1
       with:
+        fail_on_unmatched_files: true
         files: |
           dist/KoClip-v${{ steps.get_version.outputs.VERSION }}-framework-dependent-release.zip
           dist/KoClip-v${{ steps.get_version.outputs.VERSION }}-standalone-release.zip

@@ -1,6 +1,6 @@
 ﻿# KoClip for .NET
 
-![KoClip Logo](https://img.shields.io/badge/KoClip-v2.0.2-blue.svg)
+![KoClip Logo](https://img.shields.io/badge/KoClip-v2.1.0-blue.svg)
 ![.NET](https://img.shields.io/badge/.NET-9.0-purple.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)
 
@@ -175,15 +175,12 @@
 **免責事項**: このソフトウェアは「現状のまま」提供され、明示的または暗示的な保証はありません。作者は、このソフトウェアの使用によって生じたいかなる損害についても責任を負いません。
 
 **サードパーティライブラリ**:
-- SixLabors.ImageSharp: WebP形式の保存処理に使用（Six Labors Split License）
-  - 個人・年間総収入100万USD未満の企業：無料利用可能
-  - 年間総収入100万USD以上の企業：商用ライセンス購入が必要
-  - 詳細：https://sixlabors.com/pricing/
+- SixLabors.ImageSharp: WebP形式の保存処理に使用。ライセンス条件は[Six Laborsの案内](https://sixlabors.com/pricing/)を参照してください。
 
 ### 開発者情報
 - **オリジナル版**: tikomo（Delphi版）
 - **C#移植版**: Developed with Kiro AI
-- **バージョン**: 2.0.2 (C# Edition)
+- **バージョン**: 2.1.0 (C# Edition)
 
 ## 📞 サポート
 
@@ -191,6 +188,11 @@
 - **HP**: https://tikomosoftware.github.io
 
 ## 📚 更新履歴
+
+### v2.1.0 (C# Edition)
+- 設定画面のレイアウトを改善しました。
+- 画像の重複判定を改善しました。
+- SixLabors.ImageSharpを3.2.0に更新しました。
 
 ### v2.0.2 (C# Edition) - 2026-01-18
 **UI・UX改善**

@@ -693,7 +693,7 @@ namespace KoClipCS
             // アセンブリからバージョン情報を取得
             var assembly = System.Reflection.Assembly.GetExecutingAssembly();
             var version = assembly.GetName().Version;
-            var versionString = version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.0.1";
+            var versionString = version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.1.0";
             
             aboutTextBox.Text = $"KoClip for .NET\r\n" +
                               $"Version {versionString}\r\n\r\n" +
